@@ -13,14 +13,17 @@ let grid = new Array(canvasHeight / gridWidth)
 for (let i = 0; i < grid.length; ++i) {
     grid[i] = new Array(canvasWidth / gridWidth).fill(0)
 }
-let v = new Array(grid.length)
-for (let i = 0; i < grid.length; ++i) {
-    v[i] = new Array(grid[0].length).fill([0, 0])
-}
+let v = Array.from(
+    { length: grid.length },
+    () => Array.from(
+        { length: grid[0].length },
+        () => [0, 0]
+    )
+)
 let isDrawing = false;
 let grav = new Array(grid.length)
 for (let i = 0; i < grid.length; ++i) {
-    grav[i] = new Array(grid[0].length).fill([.0, 0])
+    grav[i] = new Array(grid[0].length).fill([.5, .0])
 }
 
 document.addEventListener("keydown", (e) => {
@@ -150,8 +153,8 @@ function update() {
                     (v[i][j][1] + DIFFUSION_K * (v[i - 1][j][1] + v[i + 1][j][1] + v[i][j - 1][1] + v[i][j + 1][1])) / (1 + 4 * DIFFUSION_K)]
                 }
             }
+            set_bound_v(v)
         }
-        set_bound_v(v)
     }
     function diffusion_d() {
         // grid_copy = grid.map(el => [...el])
@@ -171,10 +174,14 @@ function update() {
                 let pos0 = [i_ * gridWidth + gridWidth / 2, j_ * gridWidth + gridWidth / 2]
                 let pos1 = [Math.max(Math.min(pos0[0] - v_copy[i_][j_][0] * frameDuration, grid.length * gridWidth - 3 * gridWidth / 2), 0.5),
                 Math.max(Math.min(pos0[1] - v_copy[i_][j_][1] * frameDuration, grid[0].length * gridWidth - 3 * gridWidth / 2), 0.5)]
-                if (Math.abs(pos1[0] - pos0[0]) < 1 && Math.abs(pos1[1] - pos0[1]) < 1) continue;
-                let i = [Math.floor(pos1[0] / gridWidth), Math.floor(pos1[1] / gridWidth)]
-                let j = [pos1[0] / gridWidth - i[0], pos1[1] / gridWidth - i[1]]
-                if (i[0] + 1 >= grid.length || i[1] + 1 >= grid[1].length || i[0] - 1 < 0 || i[1] - 1 < 0) continue;
+                // if (Math.abs(pos1[0] - pos0[0]) < 1 && Math.abs(pos1[1] - pos0[1]) < 1) continue;
+                let gx = pos1[0] / gridWidth - .5
+                let gy = pos1[1] / gridWidth - .5
+                gx = Math.max(0, Math.min(gx, v.length - 1.001))
+                gy = Math.max(0, Math.min(gy, v[0].length - 1.001))
+                let i = [Math.floor(gx), Math.floor(gy)]
+                let j = [gx - i[0], gy - i[1]]
+                // if (i[0] + 1 >= grid.length || i[1] + 1 >= grid[1].length || i[0] - 1 < 0 || i[1] - 1 < 0) continue;
                 let lerp = (a, b, k) => a + k * (b - a)
                 let z1 = lerp(
                     v_copy[i[0]][i[1]][0],
@@ -204,14 +211,6 @@ function update() {
                     z1_,
                     z2_, j[1]
                 )
-                // v[i_][j_][0] = lerp(
-                //     lerp(v_copy[i[0] - 1][i[1] - 1][0], v_copy[i[0] + 1][i[1] - 1][0], j[0]),
-                //     lerp(v_copy[i[0] - 1][i[1] + 1][0], v_copy[i[0] + 1][i[1] + 1][0], j[0]), j[1]
-                // )
-                // v[i_][j_][1] = lerp(
-                //     lerp(v_copy[i[0] - 1][i[1] - 1][1], v_copy[i[0] + 1][i[1] - 1][1], j[0]),
-                //     lerp(v_copy[i[0] - 1][i[1] + 1][1], v_copy[i[0] + 1][i[1] + 1][1], j[0]), j[1]
-                // )
             }
         }
         set_bound_v(v)
@@ -223,15 +222,17 @@ function update() {
                 let pos0 = [i_ * gridWidth + gridWidth / 2, j_ * gridWidth + gridWidth / 2]
                 let pos1 = [Math.max(Math.min(pos0[0] - v[i_][j_][0] * frameDuration, grid.length * gridWidth - 3 * gridWidth / 2), 0.5),
                 Math.max(Math.min(pos0[1] - v[i_][j_][1] * frameDuration, grid[0].length * gridWidth - 3 * gridWidth / 2), 0.5)]
-                if (Math.abs(pos1[0] - pos0[0]) < 1 && Math.abs(pos1[1] - pos0[1]) < 1) continue;
-                let i = [Math.floor(pos1[0] / gridWidth), Math.floor(pos1[1] / gridWidth)]
-                let j = [pos1[0] / gridWidth - i[0], pos1[1] / gridWidth - i[1]]
-                if (i[0] + 1 >= grid.length || i[1] + 1 >= grid[1].length || i[0] - 1 < 0 || i[1] - 1 < 0) continue;
+                // if (Math.abs(pos1[0] - pos0[0]) < 1 && Math.abs(pos1[1] - pos0[1]) < 1) continue;
+                let gx = pos1[0] / gridWidth - .5
+                let gy = pos1[1] / gridWidth - .5
+                gx = Math.max(0, Math.min(gx, v.length - 1.001))
+                gy = Math.max(0, Math.min(gy, v[0].length - 1.001))
+                let i = [Math.floor(gx), Math.floor(gy)]
+                let j = [gx - i[0], gy - i[1]]
+                // if (i[0] + 1 >= grid.length || i[1] + 1 >= grid[1].length || i[0] - 1 < 0 || i[1] - 1 < 0) continue;
                 let lerp = (a, b, k) => a + k * (b - a)
                 let z1 = lerp(grid_copy[i[0]][i[1]], grid_copy[i[0] + 1][i[1]], j[0])
                 let z2 = lerp(grid_copy[i[0]][i[1] + 1], grid_copy[i[0] + 1][i[1] + 1], j[0])
-                // let z1 = lerp(grid_copy[i[0] - 1][i[1] - 1], grid_copy[i[0] + 1][i[1] - 1], j[0])
-                // let z2 = lerp(grid_copy[i[0] - 1][i[1] + 1], grid_copy[i[0] + 1][i[1] + 1], j[0])
                 let newd = lerp(z1, z2, j[1])
                 grid[i_][j_] = newd
             }
@@ -261,17 +262,25 @@ function update() {
             for (let j = 1; j < grid[0].length - 1; ++j) {
                 grad_p[0] = -.5 * (p[i + 1][j] - p[i - 1][j]) / h
                 grad_p[1] = -.5 * (p[i][j + 1] - p[i][j - 1]) / h
-                v[i][j][0] -= grad_p[0] - .5 * grav[i][j][0]
-                v[i][j][1] -= grad_p[1] - .5 * grav[i][j][1]
+                v[i][j][0] -= grad_p[0]
+                v[i][j][1] -= grad_p[1]
             }
         }
         set_bound_v(v)
     }
     function add_source_v() {
+        for (let i = 1; i < grid.length - 1; ++i) {
+            for (let j = 1; j < grid[0].length - 1; ++j) {
+                v[i][j][0] += grav[i][j][0] * frameDuration / 1000
+                v[i][j][1] += grav[i][j][1] * frameDuration / 1000
+            }
+        }
+
         v[10][10][0] += 0
         v[10][10][1] += 0
-        v[60][100][0] -= 0
-        v[60][100][1] += 60
+        v[60][100][0] -= 120
+        v[60][100][1] -= 90
+        set_bound_v(v)
     }
     function add_source_p() {
         let points = [[70, 70], [71, 70], [70, 71],
@@ -283,7 +292,7 @@ function update() {
     }
     add_source_v()
     diffusion_v()
-    project()
+    // project()
     advect_v()
     project()
 
